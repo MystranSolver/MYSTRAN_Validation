@@ -1,0 +1,44 @@
+# MITC4+ membrane: in-plane (membrane) bending. All loads in-plane; out-of-plane DOFs constrained.
+# References are beam theory. Tolerances allow the discretization error of a 4-node membrane on these meshes
+# (tighter as the mesh is refined) but not the parasitic-shear locking of a fully integrated bilinear membrane.
+
+# Cantilever L = 10, h = 1, t = 0.1, tip shear P = 1000, element aspect ratio 2.5. Timoshenko tip TY.
+pth;  mitc4+_membrane/L1_cantilever_convergence_aspect2p5_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/10008/TY;;  5.758857e-04;  12%; 4x1 mesh
+pth;  mitc4+_membrane/L1_cantilever_convergence_aspect2p5_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/20024/TY;;  5.758857e-04;  5%; 8x2 mesh
+pth;  mitc4+_membrane/L1_cantilever_convergence_aspect2p5_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/30080/TY;;  5.758857e-04;  2%; 16x4 mesh
+pth;  mitc4+_membrane/L1_cantilever_convergence_aspect2p5_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/40288/TY;;  5.758857e-04;  1%; 32x8 mesh
+
+# Same cantilever with square elements.
+pth;  mitc4+_membrane/L4_cantilever_square_elements_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/10020/TY;;  5.758857e-04;  12%; 10x1 mesh
+pth;  mitc4+_membrane/L4_cantilever_square_elements_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/20060/TY;;  5.758857e-04;  5%; 20x2 mesh
+pth;  mitc4+_membrane/L4_cantilever_square_elements_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/30200/TY;;  5.758857e-04;  2%; 40x4 mesh
+
+# MacNeal-Harder straight beam, rectangular mesh (6 x 1, aspect 5): tip shear (0.1081) and tip moment (ML^2/2EI = 0.0270).
+# Tip TY averaged over grids 1012 and 1013 by checking both.
+pth;  mitc4+_membrane/L2_macneal_harder_rect_shear_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/1012/TY;;  1.080936e-01;  12%; MacNeal-Harder rect, tip shear
+pth;  mitc4+_membrane/L2_macneal_harder_rect_moment_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/1012/TY;;  2.700000e-02;  12%; MacNeal-Harder rect, tip moment
+pth;  mitc4+_membrane/L2_macneal_harder_rect_shear_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/1013/TY;;  1.080936e-01;  12%; MacNeal-Harder rect, tip shear
+pth;  mitc4+_membrane/L2_macneal_harder_rect_moment_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/1013/TY;;  2.700000e-02;  12%; MacNeal-Harder rect, tip moment
+
+# One element in pure in-plane bending, aspect ratio a/b = 1, 2, 5, 10. A 4-node membrane without parasitic shear gives
+# (1 - nu^2) = 0.91 of beam theory at every aspect ratio (Poisson stiffening of a single element); full integration gives
+# (1 - nu^2)/(1 + (1 - nu)/2 (a/b)^2), i.e. 0.67 down to 0.025.
+pth;  mitc4+_membrane/L3_single_element_pure_bending_aspect_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/10002/TY;;  6.000000e-03;  10%; single element, a/b = 1
+pth;  mitc4+_membrane/L3_single_element_pure_bending_aspect_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/10003/TY;;  6.000000e-03;  10%; single element, a/b = 1
+pth;  mitc4+_membrane/L3_single_element_pure_bending_aspect_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/20002/TY;;  2.400000e-02;  10%; single element, a/b = 2
+pth;  mitc4+_membrane/L3_single_element_pure_bending_aspect_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/20003/TY;;  2.400000e-02;  10%; single element, a/b = 2
+pth;  mitc4+_membrane/L3_single_element_pure_bending_aspect_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/30002/TY;;  1.500000e-01;  10%; single element, a/b = 5
+pth;  mitc4+_membrane/L3_single_element_pure_bending_aspect_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/30003/TY;;  1.500000e-01;  10%; single element, a/b = 5
+pth;  mitc4+_membrane/L3_single_element_pure_bending_aspect_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/40002/TY;;  6.000000e-01;  10%; single element, a/b = 10
+pth;  mitc4+_membrane/L3_single_element_pure_bending_aspect_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/40003/TY;;  6.000000e-01;  10%; single element, a/b = 10
+
+# MacNeal-Harder membrane patch test on 5 distorted elements: boundary displacements u = 1e-3 (x + y/2),
+# v = 1e-3 (y + x/2). The interior grids must follow the same linear field exactly.
+pth;  mitc4+_membrane/membrane_patch_test_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/5/TX;;  5.0000000000e-05;  1e-6%; patch test
+pth;  mitc4+_membrane/membrane_patch_test_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/5/TY;;  4.0000000000e-05;  1e-6%; patch test
+pth;  mitc4+_membrane/membrane_patch_test_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/6/TX;;  1.9500000000e-04;  1e-6%; patch test
+pth;  mitc4+_membrane/membrane_patch_test_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/6/TY;;  1.2000000000e-04;  1e-6%; patch test
+pth;  mitc4+_membrane/membrane_patch_test_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/7/TX;;  2.0000000000e-04;  1e-6%; patch test
+pth;  mitc4+_membrane/membrane_patch_test_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/7/TY;;  1.6000000000e-04;  1e-6%; patch test
+pth;  mitc4+_membrane/membrane_patch_test_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/8/TX;;  1.2000000000e-04;  1e-6%; patch test
+pth;  mitc4+_membrane/membrane_patch_test_mitc4+.bdf;  SC/1/DISPLACEMENTS/GID/8/TY;;  1.2000000000e-04;  1e-6%; patch test
