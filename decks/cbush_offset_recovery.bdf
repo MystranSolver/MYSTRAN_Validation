@@ -1,0 +1,105 @@
+$ CBUSH stress recovery: stress = PBUSH SA x force (TX-TZ), ST x moment (RX-RZ). Each bush: GA fixed, load on GB.
+$ With SA = ST = 1 (all but EID 8) the stress table must equal the force table. Exact values by statics: cases_new.txt.
+SOL 101
+CEND
+TITLE = CBUSH STRESS RECOVERY
+SPC = 1
+LOAD = 1
+DISPLACEMENT = ALL
+FORCE = ALL
+STRESS = ALL
+STRAIN = ALL
+BEGIN BULK
+CORD2R  5       0       0.      0.      0.      0.      0.      1.
+        .86602540.5     0.
+CORD2R  9       0       0.      900.    0.      0.      900.    1.
+        .8660254900.5   0.
+CORD2R  10      0       0.      1000.   0.      0.      1000.   1.
+        1.      1000.   0.
+$ EID 1: GA and GB coincident, CID 0 (control)
+GRID    11              0.      100.    0.
+GRID    12              0.      100.    0.
+CBUSH   1       1       11      12                              0
+SPC1    1       123456  11
+FORCE   1       12      0       1.      30.     50.     80.
+MOMENT  1       12      0       1.      6.      0.      8.
+$ EID 2: along x, CID 0, S = 0.5 (default)
+GRID    21              0.      200.    0.
+GRID    22              10.     200.    0.
+CBUSH   2       1       21      22                              0
+SPC1    1       123456  21
+FORCE   1       22      0       1.      30.     50.     80.
+MOMENT  1       22      0       1.      6.      0.      8.
+$ EID 3: along x, orientation vector, S = 0.5
+GRID    31              0.      300.    0.
+GRID    32              10.     300.    0.
+CBUSH   3       1       31      32      0.      1.      0.
+SPC1    1       123456  31
+FORCE   1       32      0       1.      30.     50.     80.
+MOMENT  1       32      0       1.      6.      0.      8.
+$ EID 4: along x, CID 0, S = 0 (bush at GA)
+GRID    41              0.      400.    0.
+GRID    42              10.     400.    0.
+CBUSH   4       1       41      42                              0
+        0.
+SPC1    1       123456  41
+FORCE   1       42      0       1.      30.     50.     80.
+MOMENT  1       42      0       1.      6.      0.      8.
+$ EID 5: along x, CID 0, S = 1 (bush at GB)
+GRID    51              0.      500.    0.
+GRID    52              10.     500.    0.
+CBUSH   5       1       51      52                              0
+        1.
+SPC1    1       123456  51
+FORCE   1       52      0       1.      30.     50.     80.
+MOMENT  1       52      0       1.      6.      0.      8.
+$ EID 6: skew, CID 0, S = 0.5
+GRID    61              0.      600.    0.
+GRID    62              3.      604.    12.
+CBUSH   6       1       61      62                              0
+SPC1    1       123456  61
+FORCE   1       62      0       1.      30.     50.     80.
+MOMENT  1       62      0       1.      6.      0.      8.
+$ EID 7: skew, rotated CID, S = 0.5
+GRID    71              0.      700.    0.
+GRID    72              3.      704.    12.
+CBUSH   7       1       71      72                              5
+SPC1    1       123456  71
+FORCE   1       72      0       1.      30.     50.     80.
+MOMENT  1       72      0       1.      6.      0.      8.
+$ EID 8: skew, orientation vector, S = 0.25, SA = 2.5, ST = 0.4
+GRID    81              0.      800.    0.
+GRID    82              3.      804.    12.
+CBUSH   8       2       81      82      0.      1.      0.
+        0.25
+SPC1    1       123456  81
+FORCE   1       82      0       1.      30.     50.     80.
+MOMENT  1       82      0       1.      6.      0.      8.
+$ EID 9: skew, CID 0, bush point given by OCID 9 (rotated, origin at GA) and S1-S3
+GRID    91              0.      900.    0.
+GRID    92              3.      904.    12.
+CBUSH   9       1       91      92                              0
+                9       2.      3.      -4.
+SPC1    1       123456  91
+FORCE   1       92      0       1.      30.     50.     80.
+MOMENT  1       92      0       1.      6.      0.      8.
+$ EID 10: GA and GB coincident, bush point given by OCID 10 (origin at GA) and S1-S3
+GRID    101             0.      1000.   0.
+GRID    102             0.      1000.   0.
+CBUSH   10      1       101     102                             0
+                10      2.      3.      -4.
+SPC1    1       123456  101
+FORCE   1       102     0       1.      30.     50.     80.
+MOMENT  1       102     0       1.      6.      0.      8.
+$ EID 11: as EID 6 with GA and GB in a rotated output system (CD = 5)
+GRID    111             0.      1100.   0.      5
+GRID    112             3.      1104.   12.     5
+CBUSH   11      1       111     112                             0
+SPC1    1       123456  111
+FORCE   1       112     0       1.      30.     50.     80.
+MOMENT  1       112     0       1.      6.      0.      8.
+PBUSH   1       K       1.E4    2.E4    3.E4    4.E5    5.E5    6.E5
+                RCV     1.0     1.0     1.      1.
+PBUSH   2       K       1.E4    2.E4    3.E4    4.E5    5.E5    6.E5
+                RCV     2.5     0.4     1.      1.
+ENDDATA
