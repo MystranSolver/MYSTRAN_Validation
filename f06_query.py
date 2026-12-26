@@ -186,6 +186,37 @@ class F06Query:
                     return None
                 delta -= 1        
 
+        def read_solid_block_3_line(eids_node, has_vonmises):
+            # Read the data lines of a solid stress or strain block in the newer format, which is laid out like MSC's.
+            # Each element has an element ID line then 3 lines for the center and for each corner.
+            while True:
+                line = get_next_line()
+                if line.strip().startswith("---") or len(line.strip()) == 0:
+                    break
+                if line[1:1+10].strip() != "": # Element ID line
+                    eid = int(self.number(line, 2, 10))
+                    eid_node = self.ensure_path(eids_node, [str(eid)])
+                    continue
+                if line[17:17+6] == "CENTER":
+                    corner = 0
+                    corner_gid = None
+                else:
+                    corner += 1
+                    corner_gid = int(self.number(line, 16, 8))
+                corner_node = self.ensure_path(eid_node, ["CORNER", str(corner)])
+                if corner_gid is not None:
+                    self.set(corner_node, "GID", corner_gid)
+                self.set(corner_node, "XX", self.number(line, 29, 13))
+                self.set(corner_node, "XY", self.number(line, 48, 13))
+                if has_vonmises: # Otherwise it's octahedral shear
+                    self.set(corner_node, "VONMISES", self.number(line, 117, 13))
+                line = get_next_line()
+                self.set(corner_node, "YY", self.number(line, 29, 13))
+                self.set(corner_node, "YZ", self.number(line, 48, 13))
+                line = get_next_line()
+                self.set(corner_node, "ZZ", self.number(line, 29, 13))
+                self.set(corner_node, "ZX", self.number(line, 48, 13))
+
         major_version = None
         buckling = None
       
@@ -311,8 +342,12 @@ class F06Query:
                     or "F O R   E L E M E N T   T Y P E   P E N T A" in line \
                     or "F O R   E L E M E N T   T Y P E   T E T R A" in line:
                         eids_node = self.ensure_path(root, prefix + ["SOLIDSTRESSES","EID"])
-                        get_next_line()
-                        get_next_line()
+                        header_1 = get_next_line()
+                        header_2 = get_next_line()
+                        if "CENTER AND CORNER POINT" in header_1:
+                            # Newer format with 3 lines per point. The older format has 1 line per point.
+                            read_solid_block_3_line(eids_node, "VON MISES" in header_2)
+                            continue
                         corner = None
                         while True:
                             line = get_next_line()
@@ -520,24 +555,22 @@ class F06Query:
             elif "S T R E S S E S   I N   L A Y E R E D   C O M P O S I T E   E L E M E N T S" in line:
                 prefix = subcase_mode()
                 if prefix is not None:
-                    get_next_line()
-                    get_next_line()
-                    get_next_line()
                     line = get_next_line()
+                    if "ANY_FAILURE_THEORY" in line:
+                        # Some versions have 3 extra lines before the element type.
+                        get_next_line()
+                        get_next_line()
+                        line = get_next_line()
                     if "F O R   E L E M E N T   T Y P E   Q U A D 4" in line \
                     or "F O R   E L E M E N T   T Y P E   Q U A D 8" in line \
                     or "F O R   E L E M E N T   T Y P E   T R I A 3" in line:
                         eids_node = self.ensure_path(root, prefix + ["COMPOSITESTRESSES","EID"])
-                        get_next_line()
-                        get_next_line()
-                        get_next_line()
-                        get_next_line()
-                        get_next_line()
-                        get_next_line()
-                        get_next_line()
-                        get_next_line()
+                        eid_node = None
                         while True:
                             line = get_next_line()
+                            if eid_node is None and not line[1:1+8].strip().isdigit():
+                                # Skip the headers, which vary between versions, until the first element.
+                                continue
                             if line.strip().startswith("---"):
                                 break
                             if line[1:1+8].strip() != "":
@@ -562,8 +595,12 @@ class F06Query:
                     or "F O R   E L E M E N T   T Y P E   P E N T A" in line \
                     or "F O R   E L E M E N T   T Y P E   T E T R A" in line:
                         eids_node = self.ensure_path(root, prefix + ["SOLIDSTRAINS","EID"])
-                        get_next_line()
-                        get_next_line()
+                        header_1 = get_next_line()
+                        header_2 = get_next_line()
+                        if "CENTER AND CORNER POINT" in header_1:
+                            # Newer format with 3 lines per point. The older format has 1 line per point.
+                            read_solid_block_3_line(eids_node, "VON MISES" in header_2)
+                            continue
                         corner = None
                         while True:
                             line = get_next_line()
