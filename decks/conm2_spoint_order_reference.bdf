@@ -1,0 +1,22 @@
+$ Reference for conm2_spoint_order.bdf: the same cantilever without the scalar points.
+$ Two CBARs (grids 10-20-30) clamped at grid 10, with CONM2 masses at 20 and 30 (massless bars).
+SOL 103
+CEND
+TITLE = CONM2 CANTILEVER WITHOUT SPOINTS (REFERENCE)
+ECHO = NONE
+METHOD = 1
+SPC = 1
+BEGIN BULK
+EIGRL,1,,,4
+GRID,10,,0.,0.,0.
+GRID,20,,1.,0.,0.
+GRID,30,,2.,0.,0.
+CBAR,1,1,10,20,0.,0.,1.
+CBAR,2,1,20,30,0.,0.,1.
+PBAR,1,1,1.E-4,1.E-8,2.E-8,3.E-8
+MAT1,1,7.E10,,0.33,0.
+CONM2,100,20,,2.0
+CONM2,101,30,,1.0,,,,,
+,1.E-3,,1.E-3,,,1.E-3
+SPC1,1,123456,10
+ENDDATA

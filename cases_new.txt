@@ -2,6 +2,24 @@
 # Put new test case definitions at the top so they run first and you can see the results easier.
 # ==============================================================================================
 
+# CONM2 mass with SPOINTs ahead of the grids in DOF order. The SPOINTs are decoupled from the cantilever, so the
+# eigenvalues of both decks must match. Values are copy+paste from the F06, not calculated analytically.
+# Buggy result: Eigenvalues fail to print and mystran exits with an error
+pth;	conm2_spoint_order_reference.bdf;	SC/1/REALEIGENVALUES/MODE/1/EIGENVALUE;;	2.178203E+02;	1e-4%
+pth;	conm2_spoint_order_reference.bdf;	SC/1/REALEIGENVALUES/MODE/2/EIGENVALUE;;	4.356405E+02;	1e-4%
+pth;	conm2_spoint_order_reference.bdf;	SC/1/REALEIGENVALUES/MODE/3/EIGENVALUE;;	5.766543E+03;	1e-4%
+pth;	conm2_spoint_order_reference.bdf;	SC/1/REALEIGENVALUES/MODE/4/EIGENVALUE;;	1.153309E+04;	1e-4%
+pth;	conm2_spoint_order.bdf;	SC/1/REALEIGENVALUES/MODE/1/EIGENVALUE;;	2.178203E+02;	1e-4%
+pth;	conm2_spoint_order.bdf;	SC/1/REALEIGENVALUES/MODE/2/EIGENVALUE;;	4.356405E+02;	1e-4%
+pth;	conm2_spoint_order.bdf;	SC/1/REALEIGENVALUES/MODE/3/EIGENVALUE;;	5.766543E+03;	1e-4%
+pth;	conm2_spoint_order.bdf;	SC/1/REALEIGENVALUES/MODE/4/EIGENVALUE;;	1.153309E+04;	1e-4%
+# Same deck with PARAM GRIDSEQ GRID, so the CONM2 grids follow SPOINTs in DOF order. Buggy result: out-of-bounds
+# write in the mass matrix (crash with bounds checking), then the same error as above.
+pth;	conm2_spoint_gridseq.bdf;	SC/1/REALEIGENVALUES/MODE/1/EIGENVALUE;;	2.178203E+02;	1e-4%
+pth;	conm2_spoint_gridseq.bdf;	SC/1/REALEIGENVALUES/MODE/2/EIGENVALUE;;	4.356405E+02;	1e-4%
+pth;	conm2_spoint_gridseq.bdf;	SC/1/REALEIGENVALUES/MODE/3/EIGENVALUE;;	5.766543E+03;	1e-4%
+pth;	conm2_spoint_gridseq.bdf;	SC/1/REALEIGENVALUES/MODE/4/EIGENVALUE;;	1.153309E+04;	1e-4%
+
 # Differential stiffness of offset elements in SOL 105. A shell offset must not change the Euler load, and a CBAR with
 # WA, WB must buckle like the same bar on RBE2 links.
 pth;	105_shell_zoffs_large.bdf;	SC/2/REALEIGENVALUES/MODE/1/EIGENVALUE;;	5.7572692340e+03;	0.2%;	Euler. Buggy result is about 5244 (-9%).
